@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星际矿工 - 网络游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #0a0a2a, #1a1a3a);
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            max-width: 800px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #6ee7ff, #4a6fff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(110, 231, 255, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0ff;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 800px;
+            max-width: 95vw;
+            margin: 0 auto;
+        }
+        
+        #gameCanvas {
+            background-color: #000;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(74, 111, 255, 0.3);
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .game-ui {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat-box {
+            background: rgba(20, 30, 60, 0.8);
+            padding: 12px 20px;
+            border-radius: 8px;
+            min-width: 120px;
+            border: 1px solid #4a6fff;
+        }
+        
+        .stat-title {
+            font-size: 0.9rem;
+            color: #a0a0ff;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #6ee7ff;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #4a6fff, #3a5fef);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 140px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        
+        button:hover {
+            background: linear-gradient(to bottom, #5a7fff, #4a6fff);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 111, 255, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        #restartBtn {
+            background: linear-gradient(to bottom, #ff6e6e, #ef5a5a);
+        }
+        
+        #restartBtn:hover {
+            background: linear-gradient(to bottom, #ff7e7e, #ff6e6e);
+            box-shadow: 0 5px 15px rgba(255, 110, 110, 0.4);
+        }
+        
+        .instructions {
+            background: rgba(20, 30, 60, 0.8);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 25px;
+            max-width: 800px;
+            border: 1px solid #4a6fff;
+        }
+        
+        .instructions h3 {
+            color: #6ee7ff;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            color: #ccc;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .instructions .key {
+            display: inline-block;
+            background: rgba(74, 111, 255, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 0 3px;
+            border: 1px solid #4a6fff;
+        }
+        
+        .game-status {
+            font-size: 1.5rem;
+            text-align: center;
+            margin: 15px 0;
+            height: 30px;
+            color: #ffcc00;
+            font-weight: bold;
+        }
+        
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .mobile-controls button {
+            min-width: 80px;
+            padding: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            padding-bottom: 20px;
+        }
+        
+        @media (max-width: 850px) {
+            .game-ui {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stats {
+                justify-content: center;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .stat-box {
+                min-width: 100px;
+                padding: 10px 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+            
+            .buttons button {
+                min-width: 120px;
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>星际矿工</h1>
+        <p class="subtitle">控制飞船收集矿石，躲避陨石，成为宇宙中最富有的矿工！</p>
+    </div>
+    
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+        <div class="game-status" id="gameStatus"></div>
+        
+        <div class="game-ui">
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-title">分数</div>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title">矿石</div>
+                    <div class="stat-value" id="ores">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title">生命值</div>
+                    <div class="stat-value" id="lives">3</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-title">等级</div>
+                    <div class="stat-value" id="level">1</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mobile-controls">
+            <button id="leftBtn">←</button>
+            <button id="upBtn">↑</button>
+            <button id="downBtn">↓</button>
+            <button id="rightBtn">→</button>
+        </div>
+        
+        <div class="controls">
+            <div class="buttons">
+                <button id="startBtn">开始游戏</button>
+                <button id="pauseBtn">暂停游戏</button>
+                <button id="restartBtn">重新开始</button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>游戏说明</h3>
+            <ul>
+                <li>使用 <span class="key">W</span> <span class="key">A</span> <span class="key">S</span> <span class="key">D</span> 或 <span class="key">↑</span> <span class="key">←</span> <span class="key">↓</span> <span class="key">→</span> 方向键控制飞船移动</li>
+                <li>收集 <span style="color:#ffcc00">★ 黄色矿石</span> 增加分数</li>
+                <li>收集 <span style="color:#00ff88">◆ 绿色能量</span> 恢复生命值</li>
+                <li>躲避 <span style="color:#ff4444">● 红色陨石</span>，被击中会损失生命值</li>
+                <li>每收集10个矿石进入下一等级，游戏难度会增加</li>
+                <li>生命值降为0时游戏结束</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="footer">
+        星际矿工 v1.0 | 使用HTML5 Canvas制作 | 祝您游戏愉快！
+    </div>
+
+    <script>
+        // 获取Canvas元素和上下文
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 游戏状态
+        let game = {
+            running: false,
+            paused: false,
+            score: 0,
+            ores: 0,
+            lives: 3,
+            level: 1,
+            gameOver: false
+        };
+        
+        // 飞船对象
+        let ship = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            width: 40,
+            height: 40,
+            speed: 5,
+            color: '#4a6fff'
+        };
+        
+        // 游戏元素数组
+        let ores = [];
+        let asteroids = [];
+        let powerUps = [];
+        
+        // 按键状态
+        let keys = {};
+        
+        // 游戏元素数量
+        const ORE_COUNT = 8;
+        const ASTEROID_COUNT = 5;
+        const POWERUP_COUNT = 2;
+        
+        // 初始化游戏
+        function initGame() {
+            game.score = 0;
+            game.ores = 0;
+            game.lives = 3;
+            game.level = 1;
+            game.gameOver = false;
+            
+            ship.x = canvas.width / 2;
+            ship.y = canvas.height / 2;
+            
+            // 清空数组
+            ores = [];
+            asteroids = [];
+            powerUps = [];
+            
+            // 创建矿石
+            for (let i = 0; i < ORE_COUNT; i++) {
+                createOre();
+            }
+            
+            // 创建陨石
+            for (let i = 0; i < ASTEROID_COUNT; i++) {
+                createAsteroid();
+            }
+            
+            // 创建能量
+            for (let i = 0; i < POWERUP_COUNT; i++) {
+                createPowerUp();
+            }
+            
+            updateUI();
+            document.getElementById('gameStatus').textContent = "游戏开始！收集矿石，躲避陨石！";
+        }
+        
+        // 创建矿石
+        function createOre() {
+            ores.push({
+                x: Math.random() * (canvas.width - 30) + 15,
+                y: Math.random() * (canvas.height - 30) + 15,
+                radius: 12,
+                color: '#ffcc00',
+                type: 'ore'
+            });
+        }
+        
+        // 创建陨石
+        function createAsteroid() {
+            asteroids.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: 15 + Math.random() * 15,
+                color: '#ff4444',
+                speedX: (Math.random() - 0.5) * 4,
+                speedY: (Math.random() - 0.5) * 4
+            });
+        }
+        
+        // 创建能量
+        function createPowerUp() {
+            powerUps.push({
+                x: Math.random() * (canvas.width - 20) + 10,
+                y: Math.random() * (canvas.height - 20) + 10,
+                radius: 10,
+                color: '#00ff88',
+                type: 'power'
+            });
+        }
+        
+        // 绘制飞船
+        function drawShip() {
+            ctx.save();
+            ctx.translate(ship.x, ship.y);
+            
+            // 飞船主体
+            ctx.fillStyle = ship.color;
+            ctx.beginPath();
+            ctx.moveTo(0, -ship.height/2);
+            ctx.lineTo(ship.width/2, ship.height/2);
+            ctx.lineTo(-ship.width/2, ship.height/2);
+            ctx.closePath();
+            ctx.fill();
+            
+            // 飞船细节
+            ctx.fillStyle = '#6ee7ff';
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 飞船推进器
+            ctx.fillStyle = '#ff6e6e';
+            ctx.beginPath();
+            ctx.ellipse(0, ship.height/2 + 5, 5, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+        }
+        
+        // 绘制矿石
+        function drawOres() {
+            ores.forEach(ore => {
+                ctx.fillStyle = ore.color;
+                ctx.beginPath();
+                ctx.arc(ore.x, ore.y, ore.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 矿石光泽
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                ctx.beginPath();
+                ctx.arc(ore.x - ore.radius/3, ore.y - ore.radius/3, ore.radius/3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+        
+        // 绘制陨石
+        function drawAsteroids() {
+            asteroids.forEach(asteroid => {
+                ctx.fillStyle = asteroid.color;
+                ctx.beginPath();
+                ctx.arc(asteroid.x, asteroid.y, asteroid.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 陨石纹理
+                ctx.fillStyle = 'rgba(100, 0, 0, 0.5)';
+                for (let i = 0; i < 5; i++) {
+                    const angle = Math.PI * 2 * i / 5;
+                    const offsetX = Math.cos(angle) * asteroid.radius * 0.7;
+                    const offsetY = Math.sin(angle) * asteroid.radius * 0.7;
+                    ctx.beginPath();
+                    ctx.arc(asteroid.x + offsetX, asteroid.y + offsetY, asteroid.radius/4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+        
+        // 绘制能量
+        function drawPowerUps() {
+            powerUps.forEach(power => {
+                ctx.fillStyle = power.color;
+                ctx.beginPath();
+                ctx.arc(power.x, power.y, power.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 加号形状
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(power.x - power.radius/3, power.y - power.radius/2, power.radius/1.5, power.radius);
+                ctx.fillRect(power.x - power.radius/2, power.y - power.radius/3, power.radius, power.radius/1.5);
+            });
+        }
+        
+        // 绘制星空背景
+        function drawBackground() {
+            // 深色背景
+            ctx.fillStyle = '#000011';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制星星
+            for (let i = 0; i < 100; i++) {
+                const x = (i * 13) % canvas.width;
+                const y = (i * 7) % canvas.height;
+                const size = Math.random() * 2;
+                const alpha = 0.5 + Math.random() * 0.5;
+                
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // 绘制星云效果
+            const gradient = ctx.createRadialGradient(
+                canvas.width/3, canvas.height/3, 10,
+                canvas.width/3, canvas.height/3, 200
+            );
+            gradient.addColorStop(0, 'rgba(74, 111, 255, 0.1)');
+            gradient.addColorStop(1, 'rgba(74, 111, 255, 0)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // 更新游戏状态
+        function updateGame() {
+            if (!game.running || game.paused || game.gameOver) return;
+            
+            // 移动飞船
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) {
+                ship.y -= ship.speed;
+            }
+            if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+                ship.y += ship.speed;
+            }
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+                ship.x -= ship.speed;
+            }
+            if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+                ship.x += ship.speed;
+            }
+            
+            // 边界检测
+            if (ship.x < 0) ship.x = 0;
+            if (ship.x > canvas.width) ship.x = canvas.width;
+            if (ship.y < 0) ship.y = 0;
+            if (ship.y > canvas.height) ship.y = canvas.height;
+            
+            // 移动陨石
+            asteroids.forEach(asteroid => {
+                asteroid.x += asteroid.speedX;
+                asteroid.y += asteroid.speedY;
+                
+                // 陨石边界反弹
+                if (asteroid.x < asteroid.radius || asteroid.x > canvas.width - asteroid.radius) {
+                    asteroid.speedX *= -1;
+                }
+                if (asteroid.y < asteroid.radius || asteroid.y > canvas.height - asteroid.radius) {
+                    asteroid.speedY *= -1;
+                }
+            });
+            
+            // 检测矿石收集
+            for (let i = ores.length - 1; i >= 0; i--) {
+                const ore = ores[i];
+                const distance = Math.sqrt(
+                    Math.pow(ship.x - ore.x, 2) + Math.pow(ship.y - ore.y, 2)
+                );
+                
+                if (distance < ship.width/2 + ore.radius) {
+                    // 收集矿石
+                    ores.splice(i, 1);
+                    game.score += 10 * game.level;
+                    game.ores++;
+                    
+                    // 每收集10个矿石升级
+                    if (game.ores % 10 === 0) {
+                        game.level++;
+                        document.getElementById('gameStatus').textContent = `恭喜！等级提升到 ${game.level} 级！`;
+                        
+                        // 增加陨石
+                        for (let j = 0; j < 2; j++) {
+                            createAsteroid();
+                        }
+                        
+                        // 增加陨石速度
+                        asteroids.forEach(asteroid => {
+                            asteroid.speedX *= 1.2;
+                            asteroid.speedY *= 1.2;
+                        });
+                    }
+                    
+                    // 创建新的矿石
+                    createOre();
+                }
+            }
+            
+            // 检测能量收集
+            for (let i = powerUps.length - 1; i >= 0; i--) {
+                const power = powerUps[i];
+                const distance = Math.sqrt(
+                    Math.pow(ship.x - power.x, 2) + Math.pow(ship.y - power.y, 2)
+                );
+                
+                if (distance < ship.width/2 + power.radius) {
+                    // 收集能量
+                    powerUps.splice(i, 1);
+                    game.lives = Math.min(game.lives + 1, 5);
+                    game.score += 20;
+                    
+                    // 创建新的能量
+                    createPowerUp();
+                }
+            }
+            
+            // 检测陨石碰撞
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                const asteroid = asteroids[i];
+                const distance = Math.sqrt(
+                    Math.pow(ship.x - asteroid.x, 2) + Math.pow(ship.y - asteroid.y, 2)
+                );
+                
+                if (distance < ship.width/2 + asteroid.radius) {
+                    // 发生碰撞
+                    asteroids.splice(i, 1);
+                    game.lives--;
+                    
+                    // 创建新的陨石
+                    createAsteroid();
+                    
+                    // 闪烁效果
+                    ship.color = '#ff4444';
+                    setTimeout(() => {
+                        ship.color = '#4a6fff';
+                    }, 200);
+                    
+                    // 检查游戏是否结束
+                    if (game.lives <= 0) {
+                        game.lives = 0;
+                        game.gameOver = true;
+                        document.getElementById('gameStatus').textContent = "游戏结束！点击重新开始按钮继续游戏。";
+                    }
+                }
+            }
+            
+            // 更新UI
+            updateUI();
+        }
+        
+        // 更新UI显示
+        function updateUI() {
+            document.getElementById('score').textContent = game.score;
+            document.getElementById('ores').textContent = game.ores;
+            document.getElementById('lives').textContent = game.lives;
+            document.getElementById('level').textContent = game.level;
+        }
+        
+        // 绘制游戏
+        function drawGame() {
+            // 清空画布
+            drawBackground();
+            
+            // 绘制游戏元素
+            drawOres();
+            drawPowerUps();
+            drawAsteroids();
+            drawShip();
+            
+            // 绘制分数
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillRect(10, 10, 180, 80);
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '16px Arial';
+            ctx.fillText(`分数: ${game.score}`, 20, 35);
+            ctx.fillText(`矿石: ${game.ores}`, 20, 55);
+            ctx.fillText(`生命: ${game.lives}`, 20, 75);
+            ctx.fillText(`等级: ${game.level}`, 120, 35);
+            
+            // 绘制游戏状态
+            if (game.paused) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(canvas.width/2 - 150, canvas.height/2 - 40, 300, 80);
+                
+                ctx.fillStyle = '#ffcc00';
+                ctx.font = 'bold 36px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('游戏暂停', canvas.width/2, canvas.height/2);
+                ctx.font = '20px Arial';
+                ctx.fillText('点击"继续游戏"按钮继续', canvas.width/2, canvas.height/2 + 30);
+                ctx.textAlign = 'left';
+            }
+            
+            if (game.gameOver) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                ctx.fillRect(canvas.width/2 - 200, canvas.height/2 - 60, 400, 120);
+                
+                ctx.fillStyle = '#ff4444';
+                ctx.font = 'bold 40px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('游戏结束', canvas.width/2, canvas.height/2 - 15);
+                ctx.font = '24px Arial';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(`最终分数: ${game.score}`, canvas.width/2, canvas.height/2 + 35);
+                ctx.textAlign = 'left';
+            }
+        }
+        
+        // 游戏循环
+        function gameLoop() {
+            updateGame();
+            drawGame();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // 初始化事件监听
+        function initEventListeners() {
+            // 键盘控制
+            window.addEventListener('keydown', (e) => {
+                keys[e.key] = true;
+            });
+            
+            window.addEventListener('keyup', (e) => {
+                keys[e.key] = false;
+            });
+            
+            // 按钮控制
+            document.getElementById('startBtn').addEventListener('click', () => {
+                if (!game.running) {
+                    game.running = true;
+                    game.paused = false;
+                    document.getElementById('gameStatus').textContent = "游戏进行中...";
+                } else if (game.paused) {
+                    game.paused = false;
+                    document.getElementById('gameStatus').textContent = "游戏继续...";
+                }
+            });
+            
+            document.getElementById('pauseBtn').addEventListener('click', () => {
+                if (game.running && !game.gameOver) {
+                    game.paused = !game.paused;
+                    document.getElementById('gameStatus').textContent = game.paused ? "游戏已暂停" : "游戏继续...";
+                }
+            });
+            
+            document.getElementById('restartBtn').addEventListener('click', () => {
+                initGame();
+                game.running = true;
+                game.paused = false;
+                document.getElementById('gameStatus').textContent = "游戏重新开始！";
+            });
+            
+            // 移动端控制按钮
+            document.getElementById('leftBtn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                keys['ArrowLeft'] = true;
+            });
+            
+            document.getElementById('leftBtn').addEventListener('touchend', (e) => {
+                e.preventDefault();
+                keys['ArrowLeft'] = false;
+            });
+            
+            document.getElementById('rightBtn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                keys['ArrowRight'] = true;
+            });
+            
+            document.getElementById('rightBtn').addEventListener('touchend', (e) => {
+                e.preventDefault();
+                keys['ArrowRight'] = false;
+            });
+            
+            document.getElementById('upBtn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                keys['ArrowUp'] = true;
+            });
+            
+            document.getElementById('upBtn').addEventListener('touchend', (e) => {
+                e.preventDefault();
+                keys['ArrowUp'] = false;
+            });
+            
+            document.getElementById('downBtn').addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                keys['ArrowDown'] = true;
+            });
+            
+            document.getElementById('downBtn').addEventListener('touchend', (e) => {
+                e.preventDefault();
+                keys['ArrowDown'] = false;
+            });
+        }
+        
+        // 页面加载完成后初始化
+        window.addEventListener('load', () => {
+            initGame();
+            initEventListeners();
+            gameLoop();
+        });
+    </script>
+</body>
+</html>
